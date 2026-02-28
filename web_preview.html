@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Customer Support Portal - Live Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f0f2f5;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: #fff;
+      padding: 2em;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 2em; }
+    header p { margin: 0.5em 0 0 0; opacity: 0.9; }
+    .status-badge {
+      display: inline-block;
+      background: #ff9800;
+      color: white;
+      padding: 0.25em 0.75em;
+      border-radius: 20px;
+      font-size: 0.85em;
+      margin-left: 1em;
+      font-weight: bold;
+    }
+    section {
+      max-width: 1200px;
+      margin: 2em auto;
+      padding: 2em;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    section h2 {
+      color: #1976d2;
+      border-bottom: 2px solid #1976d2;
+      padding-bottom: 0.5em;
+      margin-bottom: 1em;
+    }
+    .demo-note {
+      background: #fff3cd;
+      border-left: 4px solid #ff9800;
+      padding: 1em;
+      margin: 1em 0;
+      border-radius: 4px;
+    }
+    .production-note {
+      background: #d4edda;
+      border-left: 4px solid #28a745;
+      padding: 1em;
+      margin: 1em 0;
+      border-radius: 4px;
+    }
+    .screen-mockup {
+      display: inline-block;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin: 1em auto;
+      width: 100%;
+      max-width: 400px;
+    }
+    .screen-header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 1em;
+      border-radius: 8px 8px 0 0;
+      font-weight: bold;
+      text-align: center;
+    }
+    .screen-content {
+      padding: 1em;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 1em;
+      padding-right: 0.5em;
+    }
+    .message {
+      margin: 0.75em 0;
+      padding: 0.75em;
+      border-radius: 6px;
+      word-wrap: break-word;
+    }
+    .message.user {
+      background: #e3f2fd;
+      color: #1976d2;
+      text-align: right;
+      margin-left: 2em;
+    }
+    .message.assistant {
+      background: #f1f8e9;
+      color: #388e3c;
+      text-align: left;
+      margin-right: 2em;
+    }
+    .message.system {
+      background: #fce4ec;
+      color: #c2185b;
+      text-align: center;
+      font-size: 0.9em;
+      margin: 0.5em 0;
+    }
+    .input-bar {
+      display: flex;
+      gap: 0.5em;
+      border-top: 1px solid #eee;
+      padding-top: 0.75em;
+    }
+    .input-bar input, .input-bar button {
+      padding: 0.75em;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .input-bar input {
+      flex: 1;
+    }
+    .input-bar button {
+      background: #1976d2;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .input-bar button:hover {
+      background: #1565c0;
+    }
+    .kb-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1em;
+    }
+    .kb-search {
+      display: flex;
+      gap: 0.5em;
+    }
+    .kb-search input {
+      flex: 1;
+      padding: 0.75em;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .kb-add {
+      display: flex;
+      gap: 0.5em;
+      margin-bottom: 1em;
+    }
+    .kb-add input {
+      flex: 1;
+      padding: 0.75em;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .kb-add button {
+      padding: 0.75em 1.5em;
+      background: #388e3c;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .kb-add button:hover {
+      background: #2e7d32;
+    }
+    .kb-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5em;
+    }
+    .kb-item {
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 1em;
+      background: #fafafa;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .kb-item:hover {
+      background: #f1f8e9;
+      border-color: #388e3c;
+    }
+    .kb-item strong { display: block; color: #1976d2; margin-bottom: 0.25em; }
+    .kb-item small { color: #666; }
+    .login-form {
+      max-width: 300px;
+      margin: 2em auto;
+    }
+    .login-form input {
+      width: 100%;
+      padding: 0.75em;
+      margin: 0.5em 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.95em;
+    }
+    .login-form button {
+      width: 100%;
+      padding: 0.75em;
+      margin-top: 1em;
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .login-form button:hover {
+      background: #1565c0;
+    }
+    .mermaid {
+      max-width: 100%;
+      display: flex;
+      justify-content: center;
+      margin: 1em 0;
+    }
+    .diagram-note {
+      font-size: 0.85em;
+      color: #666;
+      text-align: center;
+      margin-top: 0.5em;
+    }
+    .code-block {
+      background: #f5f5f5;
+      border-left: 3px solid #1976d2;
+      padding: 1em;
+      overflow-x: auto;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 0.9em;
+      margin: 1em 0;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1em;
+      margin: 1em 0;
+    }
+    .feature-card {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 1em;
+      background: #fafafa;
+    }
+    .feature-card h4 {
+      color: #1976d2;
+      margin-top: 0;
+    }
+    .feature-card.demo {
+      border-left: 4px solid #ff9800;
+    }
+    .feature-card.production {
+      border-left: 4px solid #28a745;
+    }
+    .tabs {
+      display: flex;
+      gap: 1em;
+      margin-bottom: 1em;
+      border-bottom: 2px solid #eee;
+    }
+    .tab-button {
+      padding: 0.75em 1.5em;
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      color: #666;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+    .tab-button.active {
+      color: #1976d2;
+      border-bottom-color: #1976d2;
+    }
+    .tab-button:hover {
+      color: #1976d2;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    footer {
+      text-align: center;
+      padding: 2em;
+      color: #666;
+      font-size: 0.9em;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      AI Customer Support Portal
+      <span class="status-badge">DEMO MODE</span>
+    </h1>
+    <p>Interactive Preview with In-Memory Stubs (Production Integration Guide Included)</p>
+  </header>
+
+  <!-- 1. LOGIN SCREEN -->
+  <section>
+    <h2>🔐 Admin Login Screen (Demo)</h2>
+    <div class="demo-note">
+      <strong>Demo Password:</strong> <code>admin123</code> (hardcoded for demo purposes)
+    </div>
+    <div class="production-note">
+      <strong>Production:</strong> Replace with Firebase Auth, OAuth, or custom backend authentication
+    </div>
+    <div class="screen-mockup">
+      <div class="screen-header">Admin Login</div>
+      <div class="screen-content" style="justify-content: center; align-items: center;">
+        <div class="login-form">
+          <label style="display: block; margin-bottom: 0.5em; font-weight: bold;">Password</label>
+          <input type="password" placeholder="Enter admin password" value="admin123" />
+          <button>Sign In as Admin</button>
+          <small style="display: block; text-align: center; margin-top: 1em; color: #666;">
+            Use: <code>admin123</code>
+          </small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CHAT SCREEN -->
+  <section>
+    <h2>💬 Chat Screen (Demo AI Stub)</h2>
+    <div class="demo-note">
+      <strong>Current Implementation:</strong> In-memory AI engine echoes user messages
+    </div>
+    <div class="production-note">
+      <strong>Production Path:</strong> Replace <code>InMemoryAIEngineService</code> with real <code>AIEngineService</code> + Gemini/OpenAI API
+    </div>
+    <div class="screen-mockup">
+      <div class="screen-header">Chat with Support</div>
+      <div class="screen-content">
+        <div class="messages" id="chat-messages">
+          <div class="message assistant">
+            👋 Hello! I'm the AI Customer Support Assistant. How can I help you today?
+          </div>
+        </div>
+        <div class="input-bar">
+          <input type="text" id="chat-input" placeholder="Type your question…" />
+          <button id="send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. KNOWLEDGE BASE SCREEN -->
+  <section>
+    <h2>📚 Knowledge Base Manager (Admin Only)</h2>
+    <div class="demo-note">
+      <strong>Current Data:</strong> Seeded with 2 sample articles, persisted via SharedPreferences
+    </div>
+    <div class="production-note">
+      <strong>Production Path:</strong> Migrate to Isar, Firebase Firestore, or SQLite
+    </div>
+    <div class="screen-mockup">
+      <div class="screen-header">Knowledge Base</div>
+      <div class="screen-content">
+        <div class="kb-search">
+          <input type="text" id="kb-search" placeholder="Search articles…" />
+        </div>
+        <div class="kb-add">
+          <input type="text" placeholder="Article title" />
+          <input type="text" placeholder="Content…" style="flex: 2;" />
+          <button>Add</button>
+        </div>
+        <div class="kb-items">
+          <div class="kb-item">
+            <strong>Password Reset</strong>
+            <small>Go to settings &gt; account &gt; reset password.</small>
+          </div>
+          <div class="kb-item">
+            <strong>Account Recovery</strong>
+            <small>Use your email to recover access.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ARCHITECTURE OVERVIEW -->
+  <section>
+    <h2>🏗️ Current Architecture (Demo State)</h2>
+    
+    <div class="tabs">
+      <button class="tab-button active" onclick="switchTab(event, 'demo-flow')">Demo Data Flow</button>
+      <button class="tab-button" onclick="switchTab(event, 'production-flow')">Production Path</button>
+    </div>
+
+    <div id="demo-flow" class="tab-content active">
+      <h3>In-Memory Stubs (Current)</h3>
+      <div class="mermaid">
+        flowchart TD
+          User["👤 User Input"]
+          ChatUI["💬 Chat UI"]
+          HistoryProv["📋 ChatHistoryProvider"]
+          StreamProv["🔄 ChatStreamProvider"]
+          UseCase["📤 SendChatMessageUsecase"]
+          ChatRepo["🔗 ChatRepositoryImpl"]
+          InMemLocal["💾 InMemoryLocalDataSource<br/>(Demo Stub)"]
+          InMemRemote["🌐 InMemoryRemoteDataSource<br/>(Demo Stub)"]
+          InMemAI["🤖 InMemoryAIEngineService<br/>(Demo Stub)"]
+          ConvMgr["🧠 ConversationManager"]
+          
+          User -->|types| ChatUI
+          ChatUI -->|saves| HistoryProv
+          ChatUI -->|streams| StreamProv
+          StreamProv -->|calls| UseCase
+          UseCase -->|calls| ChatRepo
+          ChatRepo -->|reads KB| InMemLocal
+          ChatRepo -->|fallback| InMemRemote
+          ChatRepo -->|streams| InMemAI
+          InMemAI -->|echoes| ChatRepo
+          ChatRepo -->|context| ConvMgr
+          ConvMgr -->|history| ChatRepo
+          ChatRepo -->|outputs| StreamProv
+          StreamProv -->|updates| ChatUI
+          
+          style InMemLocal fill:#fff3cd
+          style InMemRemote fill:#fff3cd
+          style InMemAI fill:#fff3cd
+      </div>
+      <div class="diagram-note">Yellow = Demo In-Memory Stubs (replace for production)</div>
+    </div>
+
+    <div id="production-flow" class="tab-content">
+      <h3>Production With Real LLM</h3>
+      <div class="mermaid">
+        flowchart TD
+          User["👤 User Input"]
+          ChatUI["💬 Chat UI"]
+          ChatRepo["🔗 ChatRepositoryImpl"]
+          LocalDS["💾 LocalDataSourceImpl<br/>(SharedPreferences/Isar)"]
+          RemoteDS["🌐 RemoteDataSourceImpl<br/>(Backend API)"]
+          RealAI["🤖 AIEngineService<br/>(Gemini/OpenAI)"]
+          LLM["🧠 LLM API<br/>(Google/OpenAI)"]
+          ConvMgr["🧠 ConversationManager"]
+          
+          User -->|types| ChatUI
+          ChatUI -->|asks| ChatRepo
+          ChatRepo -->|fetches KB| LocalDS
+          ChatRepo -->|syncs| RemoteDS
+          ChatRepo -->|streams| RealAI
+          RealAI -->|prompt| LLM
+          LLM -->|tokens| RealAI
+          RealAI -->|outputs| ChatRepo
+          ChatRepo -->|context| ConvMgr
+          ConvMgr -->|history| ChatRepo
+          ChatRepo -->|streams| ChatUI
+          
+          style LocalDS fill:#d4edda
+          style RemoteDS fill:#d4edda
+          style RealAI fill:#d4edda
+          style LLM fill:#d4edda
+      </div>
+      <div class="diagram-note">Green = Production Implementations</div>
+    </div>
+  </section>
+
+  <!-- 5. FEATURES BREAKDOWN -->
+  <section>
+    <h2>✨ Features: Demo vs Production</h2>
+    
+    <div class="feature-grid">
+      <div class="feature-card demo">
+        <h4>🔐 Authentication</h4>
+        <strong>Demo:</strong> Hardcoded password `admin123`
+        <br />
+        <strong>Production:</strong> Firebase Auth, OAuth, or custom backend
+      </div>
+      
+      <div class="feature-card demo">
+        <h4>🤖 AI Engine</h4>
+        <strong>Demo:</strong> InMemoryAIEngineService (echoes input)
+        <br />
+        <strong>Production:</strong> AIEngineService + Gemini/OpenAI
+      </div>
+      
+      <div class="feature-card demo">
+        <h4>💾 Storage</h4>
+        <strong>Demo:</strong> SharedPreferences + in-memory
+        <br />
+        <strong>Production:</strong> Isar, Firebase, or SQLite
+      </div>
+      
+      <div class="feature-card production">
+        <h4>📚 Knowledge Base</h4>
+        ✅ Search & filter
+        <br />
+        ✅ Admin create/edit/delete
+        <br />
+        ✅ Categorization
+      </div>
+      
+      <div class="feature-card production">
+        <h4>💬 Chat</h4>
+        ✅ Multi-turn conversation
+        <br />
+        ✅ Streaming responses
+        <br />
+        ✅ History persistence
+      </div>
+      
+      <div class="feature-card production">
+        <h4>🏗️ Architecture</h4>
+        ✅ Clean Architecture
+        <br />
+        ✅ Riverpod state management
+        <br />
+        ✅ Dependency injection
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. QUICK START PATHS -->
+  <section>
+    <h2>🚀 Getting Started Paths</h2>
+    
+    <div class="tabs">
+      <button class="tab-button active" onclick="switchTab(event, 'demo-start')">Demo (Right Now)</button>
+      <button class="tab-button" onclick="switchTab(event, 'gemini-start')">+ Google Gemini</button>
+      <button class="tab-button" onclick="switchTab(event, 'openai-start')">+ OpenAI</button>
+    </div>
+
+    <div id="demo-start" class="tab-content active">
+      <h3>Run Demo Mode (No API Keys Needed)</h3>
+      <div class="code-block">
+$ cd aicsp
+$ flutter pub get
+$ flutter run -d chrome
+      </div>
+      <p>✅ Chat works (with echo stub)<br />✅ KB fully functional<br />✅ Admin login with password <code>admin123</code></p>
+    </div>
+
+    <div id="gemini-start" class="tab-content">
+      <h3>Integrate Google Gemini</h3>
+      <div class="code-block">
+# 1. Get API key: https://aistudio.google.com/app/apikey
+
+# 2. Edit lib/presentation/providers/dependency_injection.dart
+#    Replace InMemoryAIEngineService with:
+
+final aiEngineServiceProvider = Provider&lt;AIEngineInterface&gt;((ref) {
+  const apiKey = String.fromEnvironment('GOOGLE_API_KEY');
+  final model = GenerativeModel(
+    model: 'gemini-1.5-flash',
+    apiKey: apiKey,
+  );
+  return AIEngineService(
+    model: model,
+    config: const AIEngineConfig(modelName: 'gemini-1.5-flash'),
+  );
+});
+
+# 3. Run with API key
+$ flutter run \
+  --dart-define=GOOGLE_API_KEY=your_api_key \
+  -d chrome
+      </div>
+    </div>
+
+    <div id="openai-start" class="tab-content">
+      <h3>Integrate OpenAI</h3>
+      <div class="code-block">
+# 1. Get API key: https://platform.openai.com/api-keys
+
+# 2. Add package
+$ flutter pub add openai
+
+# 3. Create OpenAIEngineService implementing AIEngineInterface
+# 4. Wire into dependency_injection.dart
+# 5. See SETUP.md for detailed steps
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. INTERACTIVE DEMO -->
+  <section>
+    <h2>🎮 Interactive Demo</h2>
+    <button id="simulate-stream" style="
+      padding: 0.75em 1.5em;
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1em;
+    ">▶ Simulate AI Stream Response (Demo)</button>
+    <div id="stream-output" style="margin-top: 1em; padding: 1em; background: #f9f9f9; border-radius: 4px; display: none;"></div>
+  </section>
+
+  <!-- 8. PROJECT FILES -->
+  <section>
+    <h2>📁 Key Files to Update for Production</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>🔑 Dependency Injection</h4>
+        <code>lib/presentation/providers/dependency_injection.dart</code>
+        <br /><small>Wire real AI engine, auth, and datasources here</small>
+      </div>
+      <div class="feature-card">
+        <h4>🤖 AI Engine</h4>
+        <code>lib/data/ai_engine/services/</code>
+        <br /><small>Replace stub with real LLM integration</small>
+      </div>
+      <div class="feature-card">
+        <h4>🔐 Auth</h4>
+        <code>lib/presentation/providers/auth_provider.dart</code>
+        <br /><small>Replace hardcoded password with real auth</small>
+      </div>
+      <div class="feature-card">
+        <h4>💾 Storage</h4>
+        <code>lib/data/datasources/</code>
+        <br /><small>Swap LocalDataSourceImpl database backend</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. DOCUMENTATION -->
+  <section>
+    <h2>📖 Full Documentation</h2>
+    <ul style="line-height: 1.8;">
+      <li><strong>README.md</strong> - Feature overview and architecture</li>
+      <li><strong>SETUP.md</strong> - Installation and production migration guide</li>
+      <li><strong>ARCHITECTURE.md</strong> - Detailed layer explanation</li>
+      <li><strong>AI_ENGINE_GUIDE.md</strong> - LLM integration details</li>
+      <li><strong>CONTRIBUTING.md</strong> - Development standards</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><strong>AI Customer Support Portal v1.0</strong> | Demo with Production Roadmap</p>
+    <p>Built with Flutter, Riverpod, and Clean Architecture</p>
+    <p>© 2026 Christian Jo Abando. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Chat simulation
+    document.getElementById('send-btn').addEventListener('click', () => {
+      const input = document.getElementById('chat-input');
+      const messages = document.getElementById('chat-messages');
+      if (input.value.trim()) {
+        const userMsg = document.createElement('div');
+        userMsg.className = 'message user';
+        userMsg.textContent = input.value;
+        messages.appendChild(userMsg);
+        
+        setTimeout(() => {
+          const assistantMsg = document.createElement('div');
+          assistantMsg.className = 'message assistant';
+          assistantMsg.textContent = '💭 [Demo response] You said: "' + input.value + '". I understood your question about support.';
+          messages.appendChild(assistantMsg);
+          messages.scrollTop = messages.scrollHeight;
+        }, 500);
+        
+        input.value = '';
+        messages.scrollTop = messages.scrollHeight;
+      }
+    });
+
+    // Stream simulation
+    document.getElementById('simulate-stream').addEventListener('click', () => {
+      const output = document.getElementById('stream-output');
+      output.style.display = 'block';
+      output.innerHTML = '<strong>Streaming tokens:</strong><br />';
+      const tokens = [
+        'I understand',
+        ' your question',
+        ' about password',
+        ' reset.',
+        ' Here\'s',
+        ' the solution:',
+        ' Go to settings,',
+        ' click account,',
+        ' then reset password.'
+      ];
+      let delay = 200;
+      tokens.forEach((token, idx) => {
+        setTimeout(() => {
+          output.innerHTML += `<span style="background:#e3f2fd; padding:2px 4px; margin:2px; border-radius:2px; display:inline-block;">${token}</span>`;
+        }, delay * (idx + 1));
+      });
+    });
+
+    // Tab switching
+    function switchTab(e, tabName) {
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(t => t.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      
+      e.target.parentElement.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      e.target.classList.add('active');
+    }
+
+    // Initialize Mermaid
+    mermaid.contentLoaded();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "name": "ai-customer-support-portal",
+  "version": "1.0.0",
+  "description": "An AI-powered Customer Support Portal using Clean Architecture with Flutter, Riverpod, and Firebase Vertex AI",
+  "flutter_version": "3.38.0+",
+  "dart_version": "3.0.0+",
+  "architecture": "Clean Architecture",
+  "state_management": "Riverpod 3.0",
+  "tech_stack": {
+    "ui_framework": "Flutter 3.38+",
+    "state_management": "Riverpod 3.0",
+    "llm_integration": "google_generative_ai",
+    "backend_ai": "Firebase Vertex AI",
+    "local_storage": "SharedPreferences",
+    "markdown_rendering": "flutter_markdown",
+    "speech_input": "speech_to_text",
+    "http_client": "Dio",
+    "error_handling": "dartz (Either pattern)"
+  },
+  "key_directories": {
+    "ai_engine": "lib/data/ai_engine/",
+    "domain_layer": "lib/domain/",
+    "data_layer": "lib/data/",
+    "presentation_layer": "lib/presentation/",
+    "core_layer": "lib/core/"
+  },
+  "features": {
+    "real_time_chat": {
+      "location": "lib/presentation/screens/chat/",
+      "uses_streaming": true,
+      "markdown_support": true
+    },
+    "knowledge_base_management": {
+      "location": "lib/presentation/screens/knowledge_base/",
+      "search": "keyword + semantic",
+      "categories": true
+    },
+    "llm_streaming": {
+      "location": "lib/data/ai_engine/services/ai_engine_service.dart",
+      "token_delivery": "real-time",
+      "context_management": "ConversationManager"
+    },
+    "vector_embeddings": {
+      "location": "lib/data/ai_engine/services/vertex_ai_service.dart",
+      "semantic_search": true,
+      "cosine_similarity": true
+    }
+  },
+  "setup_steps": [
+    "flutter pub get",
+    "flutter pub run build_runner build",
+    "Configure Firebase project ID",
+    "Implement LocalDataSource with actual SharedPreferences",
+    "Set up API keys in environment or secure storage",
+    "Run flutter run to start development"
+  ]
+}
